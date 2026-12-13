@@ -22,6 +22,7 @@ async function gemini(reading, apiKey, model, providerFetch, question = "Explain
         })
       }
     );
+    console.info("[Gemini]", model, "HTTP", response.status);
     if (response.status === 429) fail(429, "Gemini has reached its request limit. Try again later.");
     if ([401, 403].includes(response.status)) fail(503, "Gemini could not use its API key. Check the server configuration.");
     if (response.status === 404) fail(503, "The configured Gemini model is unavailable. Check GEMINI_MODEL.");
@@ -40,6 +41,7 @@ async function gemini(reading, apiKey, model, providerFetch, question = "Explain
     return { provider: "Gemini", recommendation, readingTime: reading.lastUpdated };
   } catch (error) {
     if (error.status) throw error;
+    console.warn("[Gemini] Connection or response error", model, error.cause?.code || error.name);
     if (error.name === "TimeoutError") fail(504, "Gemini took too long to respond. Try again.");
     fail(502, "The server could not reach Gemini. Try again later.");
   }

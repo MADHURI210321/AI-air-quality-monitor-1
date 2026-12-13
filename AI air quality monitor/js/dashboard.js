@@ -7,22 +7,6 @@ let lastAlertId;
 let busy = false;
 const areaNames = new Map();
 
-async function api(route, body) {
-  const options = { signal: AbortSignal.timeout(16000) };
-  if (body !== undefined) {
-    options.method = "POST";
-    options.headers = { "Content-Type": "application/json" };
-    options.body = JSON.stringify(body);
-  }
-  const response = await fetch("/api/" + route, options);
-  if (!response.headers.get("content-type")?.includes("application/json")) {
-    throw new Error("Open the dashboard through the Smart Air Monitor server.");
-  }
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.message || "The request could not be completed.");
-  return result;
-}
-
 function message(text) {
   element("app-message").hidden = !text;
   element("app-message").textContent = text;
@@ -171,8 +155,12 @@ async function poll() {
       const reading = await api("readings");
       if (!busy) {
         const changed = current?.lastUpdated !== reading.lastUpdated;
+        if (!current || current.source !== reading.source) {
+          console.info("[Dashboard] Reading source", reading.source);
+        }
         renderReading(reading);
-        if (changed) await Promise.all([loadHistory(), loadAlerts()]);
+        // Alerts can change in another tab without a new sensor reading.
+        await Promise.all([changed ? loadHistory() : Promise.resolve(), loadAlerts()]);
       }
     }
   } catch {

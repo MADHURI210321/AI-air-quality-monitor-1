@@ -191,7 +191,8 @@ function createApp({
     ["/", ["dashboard.html", "text/html"]], ["/index.html", ["dashboard.html", "text/html"]],
     ["/dashboard.html", ["dashboard.html", "text/html"]], ["/css/style.css", ["css/style.css", "text/css"]],
     ["/js/chart.js", ["js/chart.js", "text/javascript"]], ["/js/dashboard.js", ["js/dashboard.js", "text/javascript"]],
-    ["/js/insights.js", ["js/insights.js", "text/javascript"]]
+    ["/js/insights.js", ["js/insights.js", "text/javascript"]],
+    ["/js/api.js", ["js/api.js", "text/javascript"]]
   ]);
 
   async function route(request, response) {
@@ -322,9 +323,22 @@ function createApp({
   }
 
   const server = createServer(async (request, response) => {
+    const started = Date.now();
+    const id = require("node:crypto").randomUUID().slice(0, 8);
+    const pathname = request.url.split("?")[0];
+    response.setHeader("X-Request-ID", id);
     response.setHeader("Cache-Control", "no-store");
+    response.on("finish", () => {
+      if (request.method === "POST" || response.statusCode >= 400 || process.env.DEBUG_AIR === "1") {
+        const log = response.statusCode >= 400 ? console.warn : console.info;
+        log("[HTTP]", id, request.method, pathname, response.statusCode, Date.now() - started, "ms");
+      }
+    });
     try {
       const result = await route(request, response);
+      if (pathname === "/api/insights" && result) {
+        console.info("[Ask AI]", id, { source: result.source, count: result.readings.length, outcome: result.answer ? "Gemini answered" : result.message });
+      }
       if (!response.writableEnded) response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(result));
     } catch (error) {
       if (!error.status) console.error(error);

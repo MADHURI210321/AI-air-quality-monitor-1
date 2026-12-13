@@ -1,5 +1,32 @@
 # Smart Air Monitor
 
+## Start here
+
+The Git repository contains this app folder, an older sibling `backend/`, and `doc/` with the project notes. Run commands **in the folder containing this README**. Its `backend/server.js` serves the dashboard, stores readings, and calls Gemini. The older sibling server is a separate implementation.
+
+```text
+Browser
+  dashboard.html     layout and controls
+  js/dashboard.js    readings, fan, history, and alerts
+  js/insights.js     questions and supporting readings
+  js/chart.js        history chart
+        |
+     js/api.js       sends requests and logs failures
+        |
+  backend/server.js  HTTP routes, fan rules, and SQLite storage
+        |--- backend/areas.js    registered rooms
+        |--- backend/gemini.js   provider requests and error handling
+        |--- backend/data/       saved readings and alerts
+```
+
+### Find a problem
+
+1. Start the server and open the dashboard. In the browser, open **Developer tools → Console**. The first successful reading prints its source.
+2. Try **Fan Control → Poor air**. The browser and server both print the same request ID for the action. A server line such as `POST /api/simulate 200` means the server accepted the sample. Check the displayed status, fan, and history row to confirm the visible result.
+3. Try **Ask AI**. The server logs the number of matching readings and whether Gemini answered. Zero rows means the selected room, source, and dates returned no evidence. A Gemini HTTP 429 means the provider limited the request. A connection error includes the network error code when available.
+4. For detailed logs in PowerShell, set `$env:DEBUG_AIR='1'` before starting the server. This includes routine reads. Use `Remove-Item Env:DEBUG_AIR` before restarting to return to normal logging.
+5. Run `node --test backend/server.test.js` for repeatable checks using temporary storage and simulated Gemini responses.
+
 Run `node backend/server.js` with Node.js 24 or newer. Open [the dashboard](http://localhost:5000). The server creates its SQLite database in `backend/data/`. Run `node --test backend/server.test.js` to check the software and device API without a Google account or sensors.
 
 Open **Fan Control → Try sample readings and limits**. Choose **Poor air** to save a reading, turn the virtual fan on in automatic mode, and record a warning. Choose **Good air** to see recovery. Use **History** to filter and download the saved rows, or clear sample history. Use **Alerts** to add a test alert. Browser notifications depend on browser permissions and an open dashboard.
@@ -17,7 +44,8 @@ For AI Insights, copy `backend/.env.example` to `backend/.env` and enter your Ge
 | File | What to change here |
 | --- | --- |
 | `dashboard.html` and `css/style.css` | Change page layout, labels, and appearance. |
-| `js/dashboard.js` | Change dashboard controls, history filters, CSV, and the API request helper. |
+| `js/dashboard.js` | Change dashboard controls, history filters, and CSV. |
+| `js/api.js` | Change shared request handling, timeout, and browser console logs. |
 | `js/insights.js` | Change the question form and how the explanation and evidence appear. |
 | `js/chart.js` | Change the history chart. |
 | `backend/server.js` | Change API routes, SQLite queries, classification, fan rules, and alerts. |
