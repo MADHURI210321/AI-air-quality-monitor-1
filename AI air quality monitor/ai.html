@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Forecast · AeroAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#090d16] text-slate-100">
+  <div class="max-w-7xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold mb-4">AI Forecast & Risk Analysis</h2>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="glass-panel p-4 lg:col-span-2">
+        <h4 class="text-sm font-semibold mb-2">24-Hour AQI Forecast</h4>
+        <canvas id="aiForecastChart" class="w-full h-56"></canvas>
+      </div>
+
+      <div class="glass-panel p-4">
+        <h4 class="text-sm font-semibold mb-2">Risk Matrix</h4>
+        <div id="ai-risk-matrix" class="text-sm text-slate-300">Loading risk metrics...</div>
+
+        <h4 class="text-sm font-semibold mt-4 mb-2">Recent Anomalies</h4>
+        <div id="ai-anomaly-list" class="text-xs text-slate-400"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/ai.js"></script>
+  <script src="js/notification.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      ChartEngine.initAICharts();
+      const s = AIEngine.getPrediction(44, 24.5, 52, 124);
+      document.getElementById('ai-risk-matrix').innerText = `${s.status} · Confidence ${s.confidenceScore}`;
+      const anomalies = AIEngine.getAnomalyLogs();
+      document.getElementById('ai-anomaly-list').innerHTML = anomalies.map(a => `<div class="p-2 border-b border-white/5"><strong>${a.type}</strong> <div class="text-xs text-slate-400">${a.detail}</div></div>`).join('');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settings · AeroAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#090d16] text-slate-100">
+  <div class="max-w-4xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold mb-4">System Settings</h2>
+
+    <div class="glass-panel p-4">
+      <h4 class="text-sm font-semibold">Thresholds</h4>
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="text-xs text-slate-400">Auto Fan AQI Threshold</label>
+          <input id="input-auto-threshold" type="number" class="glass-input mt-2" value="80">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Gas PPM Emergency</label>
+          <input id="input-gas-threshold" type="number" class="glass-input mt-2" value="250">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">CO₂ PPM Emergency</label>
+          <input id="input-co2-threshold" type="number" class="glass-input mt-2" value="800">
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center gap-3">
+        <button id="btn-save-thresholds" class="px-4 py-2 rounded-xl bg-emerald-500 text-white">Save</button>
+        <button id="btn-reset" class="px-4 py-2 rounded-xl glass-card">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/firebase.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.getElementById('btn-save-thresholds').addEventListener('click', () => {
+        const t = {
+          autoAQI: Number(document.getElementById('input-auto-threshold').value),
+          gasPPM: Number(document.getElementById('input-gas-threshold').value),
+          co2PPM: Number(document.getElementById('input-co2-threshold').value)
+        };
+        FirebaseEngine.updateThresholdsInCloud(t).then(() => {
+          NotificationSystem.showToast('Settings Saved', 'Thresholds updated and saved to cloud (mock).', 'success');
+        });
+      });
+    });
+  </script>
+</body>
+</html>

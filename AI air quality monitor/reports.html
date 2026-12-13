@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reports · AeroAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#090d16] text-slate-100">
+  <div class="max-w-7xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold mb-4">Reports & Analytics</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass-panel p-4">
+        <h4 class="text-sm font-semibold mb-2">Daily Summary</h4>
+        <p class="text-xs text-slate-400">Average AQI · Peak Hours · Fan Runtime</p>
+      </div>
+
+      <div class="glass-panel p-4">
+        <h4 class="text-sm font-semibold mb-2">Weekly Trends</h4>
+        <canvas id="historyAnalyticsChart" class="w-full h-40"></canvas>
+      </div>
+
+      <div class="glass-panel p-4">
+        <h4 class="text-sm font-semibold mb-2">AQI Distribution</h4>
+        <canvas id="aqiDistributionChart" class="w-full h-40"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/chart.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ChartEngine.initHistoryCharts();
+      ChartEngine.initReportsCharts();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>History · AeroAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-[#090d16] text-slate-100">
+  <div class="max-w-7xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-bold mb-4">Historical Data & Logs</h2>
+
+    <div class="glass-panel p-4 mb-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <input type="date" id="from-date" class="glass-input" />
+          <input type="date" id="to-date" class="glass-input" />
+          <button id="btn-filter" class="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400">Filter</button>
+        </div>
+        <button id="btn-export-csv" class="px-3 py-2 rounded-xl bg-emerald-500 text-white">Export CSV</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-xs text-slate-400">
+              <th class="p-3 text-left">Timestamp</th>
+              <th class="p-3 text-left">AQI</th>
+              <th class="p-3 text-left">Temp</th>
+              <th class="p-3 text-left">Humidity</th>
+              <th class="p-3 text-left">Gas (PPM)</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <tr><td class="p-3" colspan="5" id="history-empty">No historical data available in demo.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="glass-panel p-4 h-64">
+      <h4 class="text-sm font-semibold mb-2">Weekly Analytics</h4>
+      <canvas id="historyAnalyticsChart" class="w-full h-44"></canvas>
+    </div>
+  </div>
+
+  <script src="js/firebase.js"></script>
+  <script src="js/notification.js"></script>
+  <script src="js/chart.js"></script>
+  <script>lucide.createIcons();</script>
+</body>
+</html>
